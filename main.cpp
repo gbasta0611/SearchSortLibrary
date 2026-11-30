@@ -1,71 +1,47 @@
 #include <iostream>
 #include <vector>
-#include <string>
+#include <iomanip>
+#include <numeric>
+#include <cstddef>
 #include "algorithms.h"
 
 using namespace std;
 
-template <typename T>
-void display_vector(const vector<T>& items){
-	for (const T& item : items){
-		cout << item << " ";
-	}
-	cout << endl;
-}
-
 int main()
 {
-	cout << "CUSTOM SEARCH AND SORT LIBRARY!!\n";
+	cout << "ALGORITHM PERFORMANCE CHALLENGE\n\n";
 
-	vector<int> numbers = {25, 12, 6, 74, 53, 2, 19, 44, 88, 10, 67};
+	vector<int> sizes = {100, 1000, 10000};
 
-	cout << "Original Numbers: ";
-	display_vector(numbers);
+	cout << left << setw(12) << "Size" << setw(18) << "Linear Search" << setw(18) << "Binary  Search"
+		<< setw(18) << "Selection Sort" << endl;
 
-	cout << "\nLINEAR SEARCH\n";
+	for (int n : sizes){
+		// create a sorted vector containing 0 thru n-1
+		vector<int> numbers(n);
+		iota(numbers.begin(), numbers.end(), 0);
 
-	int target = 10;
+		int target = n + 1; // make a target that wont exist
 
-	if (linear_search(numbers, target)){
-		cout << target << " was found!";
-	} else {
-		cout << target << " was not found in the collection!";
+		size_t linearCount = 0;
+		size_t binaryCount = 0;
+		size_t selectionCount = 0;
+
+		// linear search
+		bool linearFound = linear_search(numbers, target, linearCount);
+		// binary search
+		bool binaryFound =  binary_search_custom(numbers, target, binaryCount);
+		// selection sort (on a separate copy)
+		vector<int> numbers_to_sort = numbers;
+		selection_sort(numbers_to_sort, selectionCount);
+
+		// verify both searches return not found and display the comparison counts
+		if (!linearFound && !binaryFound){
+			cout << left << setw(12) << n
+			<< setw(18) << linearCount
+			<< setw(18) << binaryCount
+			<< setw(18) << selectionCount
+			<< endl;
+		}
 	}
-
-	cout << "\nSELECTION SORT\n";
-
-	selection_sort(numbers);
-
-	cout << "Sorted Numbers: ";
-	display_vector(numbers);
-
-	cout << "\nBINARY SEARCH\n";
-
-	target = 92;
-
-	cout << target << (binary_search_custom(numbers, target) ? " was found\n" : " was not found in the collection!\n");
-
-	vector<string> names = {"Casey", "Amber", "BJ", "Brandon"};
-
-	cout << "\nOG Names: ";
-	display_vector(names);
-
-	cout << "Linear search for BJ: " << (linear_search(names, string("BJ")) ? " was found\n" : " was not found in the collection!\n");
-	selection_sort(names);
-
-	cout << "Sorted names: ";
-	display_vector(names);
-
-	cout << "Binary search for Lebron James: " << (binary_search_custom(names, string("Lebron James")) ? " was found\n" : " was not found in the collection!\n");
-
-	//assignemtn
-	vector<int> newnumbers = {6, 1, 2, 6, 18, 13, 19};
-	cout << "OG Numbers: ";
-	display_vector(newnumbers);
-
-	cout << "Count how many times 6 appears\n";
-	cout << "6 appears " << count_occurences(newnumbers, 6) << " times.\n";
-
-	cout << "\nFind Max\n";
-	cout << find_max(newnumbers) << endl;
 }
